@@ -200,10 +200,13 @@ version_record() { # manifest-uri manifest-cid
     + {manifest: {uri: $uri, cid: $cid}}'
 }
 
+# The lexicon names the channel `name` (required); `channel` is the field it
+# had before, kept so readers of the older shape still find it.
 channel_record() { # channel version-uri version-cid
   jq -n --arg project "$(project_uri)" --arg channel "$1" --arg uri "$2" --arg cid "$3" '{
     "$type": "software.release.channel",
     project: $project,
+    name: $channel,
     channel: $channel,
     version: {uri: $uri, cid: $cid}
   }'

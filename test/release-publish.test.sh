@@ -265,7 +265,7 @@ com.atproto.repo.createRecord software.release.channel/happyview.latest" "$(writ
   assert_eq "{\"\$type\":\"software.release.version\",\"project\":\"$PROJECT_URI\",\"version\":\"2.17.4\",\"changelog\":\"https://github.com/example/happyview/releases/tag/v2.17.4\",\"manifest\":{\"uri\":\"$MANIFEST_URI\",\"cid\":\"$manifest_cid\"}}" \
     "$(jq -c .value <<<"$version")" "version"
   channel=$(stored software.release.channel happyview.v2 | jq -c .value)
-  assert_eq "{\"\$type\":\"software.release.channel\",\"project\":\"$PROJECT_URI\",\"channel\":\"v2\",\"version\":{\"uri\":\"$VERSION_URI\",\"cid\":\"$version_cid\"}}" \
+  assert_eq "{\"\$type\":\"software.release.channel\",\"project\":\"$PROJECT_URI\",\"name\":\"v2\",\"channel\":\"v2\",\"version\":{\"uri\":\"$VERSION_URI\",\"cid\":\"$version_cid\"}}" \
     "$channel" "channel"
 
   assert_eq "$VERSION_URI" "$(output_of version-uri)"
@@ -436,6 +436,22 @@ test_moving_a_channel_swaps_on_its_current_cid() {
   assert_eq "$(stored software.release.version happyview.3.0.0-alpha.10 | jq -r .cid)" \
     "$(jq -r .record.version.cid <<<"$put")" "new target cid"
   assert_eq "com.atproto.repo.putRecord software.release.channel/happyview.v3-alpha" "$(writes | tail -n1)"
+}
+
+# software.release.channel requires project, name and version: a channel
+# moved over a record of the older shape (`channel`, no `name`) is written
+# with `name`, which the lexicon-validating PDS refused without (beta.39).
+test_a_moved_channel_carries_the_lexicons_required_name() {
+  stub_tools
+  seed_version 3.0.0-beta.38 bafyversionbeta38
+  seed_channel v3-beta 3.0.0-beta.38 bafychannelbeta
+  assert_eq null "$(stored software.release.channel happyview.v3-beta | jq -c .value.name)" "seeded record has no name"
+  local out put
+  out=$(run_publish VERSION=3.0.0-beta.39 TAG=v3.0.0-beta.39 CHANNELS=v3-beta 2>&1) || fail "publish failed: $out"
+  put=$(jq -c 'select(.xrpc == "com.atproto.repo.putRecord") | .body.record' "$WORK/requests.jsonl")
+  assert_eq v3-beta "$(jq -r .name <<<"$put")" "name"
+  assert_eq '["name","project","version"]' \
+    "$(jq -c '[("project", "name", "version") as $k | select(has($k)) | $k] | sort' <<<"$put")" "required fields present"
 }
 
 test_a_lost_swap_race_fails() {

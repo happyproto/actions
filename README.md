@@ -187,7 +187,7 @@ For project `P`, version `V` and `published-at` `T` it writes, in this order:
 | `software.release.project` | `P` | Created if missing, otherwise left alone. |
 | `software.release.manifest` | the TID of `T` | Immutable. Identical: skipped. Different: the action fails. |
 | `software.release.version` | `P.V` | Immutable, as the manifest. It names the manifest by URI and CID. |
-| `software.release.channel` | `P.<channel>` | Created, or moved to `V` with `swapRecord`, so a concurrent move fails instead of being overwritten. |
+| `software.release.channel` | `P.<channel>` | Created, or moved to `V` with `swapRecord`, so a concurrent move fails instead of being overwritten. Carries `name` (the lexicon requires it) and, for older readers, the same value as `channel`. |
 
 The manifest's key is a [TID](https://atproto.com/specs/tid) made from
 `published-at` (microseconds since 1970, clock id 0), so the same release
