@@ -1,3 +1,10 @@
+## [1.5.2](https://github.com/happyproto/actions/compare/v1.5.1...v1.5.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **release-publish:** give channel records the lexicon's required name ([cadfb14](https://github.com/happyproto/actions/commit/cadfb1460ebc8260e88fd41c17b96b2621d8b311))
+
 ## [1.5.1](https://github.com/happyproto/actions/compare/v1.5.0...v1.5.1) (2026-11-22)
 
 
